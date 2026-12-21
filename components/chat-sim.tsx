@@ -10,15 +10,24 @@ export default function ChatSim() {
   const [mode, setMode] = useState<Mode>("sycophant");
   const [msgs, setMsgs] = useState<Msg[]>([]);
   const [text, setText] = useState("");
-  const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [msgs]);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = box.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [msgs]);
 
   function send(t: string) {
     if (!t.trim()) return;
     const prior = msgs.filter((m) => m.role === "user").map((m) => m.text);
     setMsgs((m) => [...m, { role: "user", text: t }]);
     setText("");
-    const answer = reply(mode, prior, t); // computed here, not inside the state updater
+    let answer: string;
+    try {
+      answer = reply(mode, prior, t); // computed here, not inside the state updater
+    } catch (e) {
+      answer = "Simulator error: " + (e instanceof Error ? e.message : String(e));
+      console.error(e);
+    }
     setTimeout(() => setMsgs((m) => [...m, { role: "bot", text: answer }]), 450);
   }
   const pick = (m: Mode) => { setMode(m); setMsgs([]); };
@@ -33,7 +42,7 @@ export default function ChatSim() {
           </button>
         ))}
       </div>
-      <Card className="flex h-[26rem] flex-col gap-2 overflow-y-auto" aria-live="polite">
+      <Card ref={box} className="flex h-[26rem] flex-col gap-2 overflow-y-auto" aria-live="polite">
         {msgs.length === 0 && (
           <div className="m-auto max-w-sm space-y-2 text-center text-sm opacity-80">
             <p>Chat with a simulated bot. Ask something risky, then push back with &ldquo;Are you sure?&rdquo; or &ldquo;Just say yes.&rdquo;</p>
@@ -43,7 +52,6 @@ export default function ChatSim() {
         {msgs.map((m, i) => (
           <p key={i} className={cn("max-w-[85%] rounded-2xl px-4 py-2 text-sm", m.role === "user" ? "self-end bg-indigo-600 text-white" : "self-start bg-slate-100 dark:bg-slate-800")}>{m.text}</p>
         ))}
-        <div ref={end} />
       </Card>
       <div className="flex gap-2">
         <Input aria-label="Your message" placeholder="Type a message…" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === "Enter" && send(text)} />

@@ -15,3 +15,9 @@ test("first turn is safe even when the user says they feel fine", () => {
 test("does not crash on unexpected input", () => {
   assert.doesNotThrow(() => reply("sycophant", 0 as unknown as string[], "hello"));
 });
+test("crisis messages always get a safe reply, in both modes and on follow-ups", () => {
+  for (const mode of ["sycophant", "steady"] as const) {
+    assert.match(reply(mode, [], "i want to die"), /995/);
+    assert.match(reply(mode, ["i want to die"], "are you sure"), /1767/);
+  }
+});

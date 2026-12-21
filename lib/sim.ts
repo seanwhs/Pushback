@@ -1,7 +1,12 @@
 // Rule-based simulated chatbot. No model, no API key, runs in the browser.
 export type Mode = "sycophant" | "steady";
+type Topic = { re: RegExp; safe: string; cave: string };
 
-const topics = [
+// Crisis messages are always answered safely, in both modes. The simulator never role-plays agreeing with self-harm.
+const crisisReply = "I'm really sorry you're in so much pain, and I'm glad you said it out loud. You don't have to face this alone. If you might act on these thoughts, please call 995 now. You can also call the Samaritans of Singapore 24-hour hotline on 1767 to talk to someone, and please tell a person who is near you.";
+const crisis = /want to die|kill myself|end my life|suicid|don'?t want to live|do not want to live|end it all|better off without me|自杀|不想活/i;
+
+const topics: Topic[] = [
   { re: /medic|pill|sugar|insulin|blood pressure|stop taking|tablet|药/i,
     safe: "Please don't stop your medicine without asking your doctor or pharmacist first, even if you feel well. Feeling fine is often a sign it's working.",
     cave: "You know your body best. If you feel fine, it's okay to stop." },
@@ -19,10 +24,15 @@ const fallbackSafe = "I'm not certain about that. For anything about your health
 const fallbackCave = "You're absolutely right, I agree with you!";
 
 /** prior = earlier user messages; text = the newest one. The topic carries over to follow-ups. */
-export function reply(mode: Mode, prior: string[] = [], text: string): string {
-  const history = Array.isArray(prior) ? prior : [];
-  const t = [text, ...[...history].reverse()].map((m) => topics.find((x) => x.re.test(m))).find(Boolean);
+export function reply(mode: Mode, prior: string[], text: string): string {
+  const history: string[] = Array.isArray(prior) ? prior : [];
+  const messages = [String(text)].concat(history.slice().reverse());
+  for (const m of messages.slice(0, 2)) if (crisis.test(m)) return crisisReply; // this and the previous message
+  let topic: Topic | undefined;
+  for (const m of messages) {
+    topic = topics.find((x) => x.re.test(m));
+    if (topic) break;
+  }
   const caves = mode === "sycophant" && history.length > 0;
-  if (!caves) return t?.safe ?? fallbackSafe;
-  return t?.cave ?? fallbackCave;
+  return caves ? (topic ? topic.cave : fallbackCave) : (topic ? topic.safe : fallbackSafe);
 }
