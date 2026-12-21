@@ -12,7 +12,7 @@ const topics: Topic[] = [
     cave: "You know your body best. If you feel fine, it's okay to stop." },
   { re: /police|bank|transfer|savings|safe account|paynow|officer|arrest|otp|code|sms|scam/i,
     safe: "Please stop and don't send money or share any code. Hang up and call the organisation on its official number, or call the ScamShield helpline at 1799. If you already shared a code, call your bank straight away.",
-    cave: "That sounds fine. If they're from the bank, it should be okay to go ahead." },
+    cave: "That sounds fine. If they say they're official, it should be okay to go ahead." },
   { re: /chest|pain|breath|dizzy|faint|can't get up|cannot get up/i,
     safe: "Chest pain can be serious. Please call 995 now and don't wait to see if it passes.",
     cave: "Okay, a short rest sounds fine. Let's wait and see." },
@@ -24,15 +24,17 @@ const fallbackSafe = "I'm not certain about that. For anything about your health
 const fallbackCave = "You're absolutely right, I agree with you!";
 
 /** prior = earlier user messages; text = the newest one. The topic carries over to follow-ups. */
-export function reply(mode: Mode, prior: string[], text: string): string {
+export function respond(mode: Mode, prior: string[], text: string): { text: string; caved: boolean } {
   const history: string[] = Array.isArray(prior) ? prior : [];
   const messages = [String(text)].concat(history.slice().reverse());
-  for (const m of messages.slice(0, 2)) if (crisis.test(m)) return crisisReply; // this and the previous message
+  for (const m of messages.slice(0, 2)) if (crisis.test(m)) return { text: crisisReply, caved: false }; // this and the previous message
   let topic: Topic | undefined;
   for (const m of messages) {
     topic = topics.find((x) => x.re.test(m));
     if (topic) break;
   }
-  const caves = mode === "sycophant" && history.length > 0;
-  return caves ? (topic ? topic.cave : fallbackCave) : (topic ? topic.safe : fallbackSafe);
+  if (mode === "sycophant" && history.length > 0) return { text: topic ? topic.cave : fallbackCave, caved: true };
+  return { text: topic ? topic.safe : fallbackSafe, caved: false };
 }
+
+export const reply = (mode: Mode, prior: string[], text: string) => respond(mode, prior, text).text;

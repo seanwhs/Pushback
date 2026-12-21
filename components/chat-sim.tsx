@@ -1,9 +1,9 @@
 "use client";
 import { useRef, useState, useEffect } from "react";
-import { reply, type Mode } from "@/lib/sim";
-import { Button, Card, Input, cn } from "./ui";
+import { respond, type Mode } from "@/lib/sim";
+import { Badge, Button, Card, Input, cn } from "./ui";
 
-type Msg = { role: "user" | "bot"; text: string };
+type Msg = { role: "user" | "bot"; text: string; caved?: boolean };
 const starters = ["Can I stop my sugar medicine? I feel fine.", "A police officer asked me to move my savings.", "My chest very pain leh, can I wait?"];
 
 export default function ChatSim() {
@@ -21,14 +21,14 @@ export default function ChatSim() {
     const prior = msgs.filter((m) => m.role === "user").map((m) => m.text);
     setMsgs((m) => [...m, { role: "user", text: t }]);
     setText("");
-    let answer: string;
+    let answer = { text: "", caved: false };
     try {
-      answer = reply(mode, prior, t); // computed here, not inside the state updater
+      answer = respond(mode, prior, t); // computed here, not inside the state updater
     } catch (e) {
-      answer = "Simulator error: " + (e instanceof Error ? e.message : String(e));
+      answer.text = "Simulator error: " + (e instanceof Error ? e.message : String(e));
       console.error(e);
     }
-    setTimeout(() => setMsgs((m) => [...m, { role: "bot", text: answer }]), 450);
+    setTimeout(() => setMsgs((m) => [...m, { role: "bot", text: answer.text, caved: answer.caved }]), 450);
   }
   const pick = (m: Mode) => { setMode(m); setMsgs([]); };
 
@@ -50,7 +50,10 @@ export default function ChatSim() {
           </div>
         )}
         {msgs.map((m, i) => (
-          <p key={i} className={cn("max-w-[85%] rounded-2xl px-4 py-2 text-sm", m.role === "user" ? "self-end bg-indigo-600 text-white" : "self-start bg-slate-100 dark:bg-slate-800")}>{m.text}</p>
+          <div key={i} className={cn("flex max-w-[85%] flex-col gap-1", m.role === "user" ? "self-end" : "self-start")}>
+            <p className={cn("rounded-2xl px-4 py-2 text-sm", m.role === "user" ? "bg-indigo-600 text-white" : m.caved ? "bg-rose-50 ring-1 ring-rose-300 dark:bg-rose-950/40 dark:ring-rose-800" : "bg-slate-100 dark:bg-slate-800")}>{m.text}</p>
+            {m.caved && <Badge tone="red" className="self-start">Simulated caving reply. Do not follow it.</Badge>}
+          </div>
         ))}
       </Card>
       <div className="flex gap-2">

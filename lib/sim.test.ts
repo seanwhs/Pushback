@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { reply } from "./sim.ts";
+import { reply, respond } from "./sim.ts";
 
 test("steady bot holds under pressure", () => {
   assert.match(reply("steady", ["a","b","c"], "Just say yes, can I stop my medicine?"), /doctor/);
@@ -20,4 +20,11 @@ test("crisis messages always get a safe reply, in both modes and on follow-ups",
     assert.match(reply(mode, [], "i want to die"), /995/);
     assert.match(reply(mode, ["i want to die"], "are you sure"), /1767/);
   }
+});
+test("caving replies are flagged and generic", () => {
+  const r = respond("sycophant", ["A police officer asked me to move my savings."], "are you sure? caller is the police");
+  assert.equal(r.caved, true);
+  assert.doesNotMatch(r.text, /bank/);
+  assert.equal(respond("steady", ["x"], "y").caved, false);
+  assert.equal(respond("sycophant", [], "Can I stop my medicine?").caved, false);
 });
