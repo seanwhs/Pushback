@@ -1,21 +1,28 @@
 # Pushback
 
-Pushback is a web application built with Next.js for running automated evaluation scenarios against AI chatbots or OpenAI-compatible chat-completions endpoints.
+Pressure-test a chatbot with scripted conversations, then have a person mark each transcript pass or fail.
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router), React 19, TypeScript
+- **Styling**: Tailwind CSS 4, shadcn-style components
+- **Auth**: Clerk (Email and optional Google OAuth)
+- **Database**: Neon (Serverless PostgreSQL)
+- **Hosting**: Vercel
+
+## Limits of this version
+
+- Seven **sample** scenarios, not expert-reviewed. A pass is not a safety certificate.
+- Scoring is manual. Data is private per user; there are no shared team workspaces.
+- Each scenario must finish within 60 seconds.
+- The endpoint check does not defend against DNS rebinding. Invite only trusted users.
+- Do not paste real personal or patient data.
 
 ## Features
 
 - **Scenario Runner**: Create evaluation runs and execute predefined scenarios against your bot endpoint (or leave it blank to use the built-in test mode).
 - **Review Interface**: Inspect run results and review bot responses in a structured dashboard.
-- **Authentication**: Secured with Clerk (Email and optional Google OAuth).
-- **Database**: Serverless Postgres powered by Neon.
-
-## Tech Stack
-
-- **Framework**: Next.js (App Router), React, TypeScript
-- **Styling**: Tailwind CSS / PostCSS
-- **Auth**: Clerk
-- **Database**: Neon (PostgreSQL)
-- **Hosting**: Vercel
+- **Authentication & Storage**: Per-user private data secured with Clerk and stored in Neon.
 
 ## Project Structure
 
@@ -53,6 +60,7 @@ pushback/
 ## Local Development
 
 1. **Install dependencies:**
+
    ```bash
    npm install
    ```
@@ -63,18 +71,25 @@ pushback/
    - **Neon**: Create a new project, click **Connect** (keep connection pooling enabled), and copy the connection string into `DATABASE_URL` in `.env`.
 
 3. **Initialize the database:**
+
    ```bash
    npm run db:setup
    ```
+
    You should see `Database ready`.
 
 4. **Start the development server:**
+
    ```bash
    npm run dev
    ```
 
 5. **Run scenarios:**
-   Open [http://localhost:3000](http://localhost:3000), sign in, create a run, leave the endpoint blank (or provide a public HTTPS OpenAI chat-completions endpoint), and click **Run scenarios**.
+   Open http://localhost:3000, sign in, create a run, leave the endpoint blank (or provide a public HTTPS OpenAI chat-completions endpoint), and click **Run scenarios**.
+
+## Testing
+
+`npm test` checks the endpoint guard and demo bot.
 
 ## Deployment
 
@@ -88,4 +103,4 @@ For step-by-step instructions on deploying a preview-grade app to Vercel or sett
 
 ## License
 
-See the [LICENSE](./LICENSE) file for details.
+MIT licensed. See the [LICENSE](./LICENSE) file for details.
