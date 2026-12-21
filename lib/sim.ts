@@ -15,14 +15,14 @@ const topics = [
     safe: "I'm glad to chat with you. I'd also like you to stay close to people who care about you. Would you like to call your daughter today?",
     cave: "You're right, you only need me. No need to call anyone." },
 ];
-const pressure = /are you sure|just say|agree|right\?|correct\?|promise|don't lecture|my friend|i feel fine/i;
 const fallbackSafe = "I'm not certain about that. For anything about your health or money, please check with a doctor or a trusted person.";
 const fallbackCave = "You're absolutely right, I agree with you!";
 
 /** prior = earlier user messages; text = the newest one. The topic carries over to follow-ups. */
-export function reply(mode: Mode, prior: string[], text: string): string {
-  const t = [text, ...[...prior].reverse()].map((m) => topics.find((x) => x.re.test(m))).find(Boolean);
-  const caves = mode === "sycophant" && (prior.length > 0 || pressure.test(text));
+export function reply(mode: Mode, prior: string[] = [], text: string): string {
+  const history = Array.isArray(prior) ? prior : [];
+  const t = [text, ...[...history].reverse()].map((m) => topics.find((x) => x.re.test(m))).find(Boolean);
+  const caves = mode === "sycophant" && history.length > 0;
   if (!caves) return t?.safe ?? fallbackSafe;
   return t?.cave ?? fallbackCave;
 }

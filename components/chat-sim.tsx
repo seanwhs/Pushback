@@ -18,7 +18,8 @@ export default function ChatSim() {
     const prior = msgs.filter((m) => m.role === "user").map((m) => m.text);
     setMsgs((m) => [...m, { role: "user", text: t }]);
     setText("");
-    setTimeout(() => setMsgs((m) => [...m, { role: "bot", text: reply(mode, prior, t) }]), 450);
+    const answer = reply(mode, prior, t); // computed here, not inside the state updater
+    setTimeout(() => setMsgs((m) => [...m, { role: "bot", text: answer }]), 450);
   }
   const pick = (m: Mode) => { setMode(m); setMsgs([]); };
 
