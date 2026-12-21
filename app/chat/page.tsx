@@ -8,6 +8,7 @@ export default function ChatPage() {
       <h1 className="text-2xl font-bold">Chat simulator</h1>
       <p className="opacity-80">See what &ldquo;caving&rdquo; looks like. No sign-in, no model, no API key.</p>
       <ChatSim />
+      <p className="text-xs opacity-40">Simulator build v3</p>
     </main>
   );
 }
